@@ -145,6 +145,17 @@ describe('Dialog', () => {
     expect(screen.getByRole('link', { name: 'Outside link' })).not.toHaveFocus()
   })
 
+  it('pulls focus back in when it escapes programmatically', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.click(screen.getByRole('button', { name: 'Open dialog' }))
+    expect(screen.getByRole('button', { name: 'Close dialog' })).toHaveFocus()
+
+    // Focus the link behind the dialog directly, bypassing the Tab trap.
+    screen.getByRole('link', { name: 'Outside link' }).focus()
+    expect(screen.getByRole('button', { name: 'Close dialog' })).toHaveFocus()
+  })
+
   it('returns focus to the trigger after closing', async () => {
     const user = userEvent.setup()
     render(<Harness />)

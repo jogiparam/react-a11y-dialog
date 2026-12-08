@@ -120,8 +120,27 @@ export function Dialog({
 
     document.addEventListener('keydown', handleKeyDown)
 
+    // Tab trapping handles keyboard focus, but focus can still leave the
+    // dialog programmatically (or via browser autofill). Pull it back in
+    // whenever focus lands on an element outside the dialog.
+    const handleFocusIn = (event: FocusEvent) => {
+      const target = event.target as Node | null
+      if (target && !dialog.contains(target)) {
+        const elements = Array.from(
+          dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+        )
+        if (elements.length > 0) {
+          elements[0].focus()
+        } else {
+          dialog.focus()
+        }
+      }
+    }
+    document.addEventListener('focusin', handleFocusIn)
+
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('focusin', handleFocusIn)
       document.body.style.overflow = previousOverflow
       // Return focus to the element that opened the dialog.
       previouslyFocusedRef.current?.focus()
