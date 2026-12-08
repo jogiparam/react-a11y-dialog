@@ -1,0 +1,139 @@
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import { Dialog } from './Dialog'
+
+function Harness({ closeOnOverlayClick = false }: { closeOnOverlayClick?: boolean }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Open dialog
+      </button>
+      <a href="https://example.com">Outside link</a>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Test dialog"
+        description="A test description."
+        closeOnOverlayClick={closeOnOverlayClick}
+      >
+        <label>
+          Name
+          <input type="text" />
+        </label>
+        <div className="dialog-actions">
+          <button type="button">Cancel</button>
+          <button type="submit">Submit</button>
+        </div>
+      </Dialog>
+    </>
+  )
+}
+
+describe('Dialog', () => {
+  it('does not render when closed', () => {
+    render(<Harness />)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('renders with the correct ARIA attributes when open', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.click(screen.getByRole('button', { name: 'Open dialog' }))
+
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveAttribute('aria-modal', 'true')
+
+    const title = screen.getByRole('heading', { name: 'Test dialog' })
+    expect(dialog).toHaveAttribute('aria-labelledby', title.id)
+
+    const description = screen.getByText('A test description.')
+    expect(dialog).toHaveAttribute('aria-describedby', description.id)
+  })
+
+  it('locks body scroll while open and restores it on close', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    expect(document.body.style.overflow).toBe('')
+    await user.click(screen.getByRole('button', { name: 'Open dialog' }))
+    expect(document.body.style.overflow).toBe('hidden')
+    await user.keyboard('{Escape}')
+    expect(document.body.style.overflow).toBe('')
+  })
+
+  it('calls onClose when Escape is pressed', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    render(
+      <Dialog open onClose={onClose} title="Test dialog">
+        <button type="button">Action</button>
+      </Dialog>,
+    )
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('traps focus inside the dialog while open', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.click(screen.getByRole('button', { name: 'Open dialog' }))
+
+    // Initial focus lands on the first focusable element: the close button.
+    expect(screen.getByRole('button', { name: 'Close dialog' })).toHaveFocus()
+
+    // Tab through every focusable element and wrap back to the start.
+    await user.tab()
+    expect(screen.getByLabelText('Name')).toHaveFocus()
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Submit' })).toHaveFocus()
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Close dialog' })).toHaveFocus()
+
+    // Shift+Tab from the first element wraps to the last.
+    await user.tab({ shift: true })
+    expect(screen.getByRole('button', { name: 'Submit' })).toHaveFocus()
+
+    // The outside link never receives focus while the dialog is open.
+    expect(screen.getByRole('link', { name: 'Outside link' })).not.toHaveFocus()
+  })
+
+  it('returns focus to the trigger after closing', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    const trigger = screen.getByRole('button', { name: 'Open dialog' })
+    await user.click(trigger)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
+  })
+
+  it('closes via the close button', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.click(screen.getByRole('button', { name: 'Open dialog' }))
+    await user.click(screen.getByRole('button', { name: 'Close dialog' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('closes on overlay click only when closeOnOverlayClick is set', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<Harness />)
+    await user.click(screen.getByRole('button', { name: 'Open dialog' }))
+    // Clicking the overlay (the dialog's parent) does nothing by default.
+    await user.click(screen.getByRole('dialog').parentElement!)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    rerender(<Harness closeOnOverlayClick />)
+    await user.click(screen.getByRole('button', { name: 'Open dialog' }))
+    await user.click(screen.getByRole('dialog').parentElement!)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+})
