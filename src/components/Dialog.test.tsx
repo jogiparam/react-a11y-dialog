@@ -206,6 +206,7 @@ describe('Dialog', () => {
 
     render(<EmptyRefHarness />)
     await user.click(screen.getByRole('button', { name: 'Open dialog' }))
-    expect(screen.getByLabelText('Name')).toHaveFocus()
+    // The close button is the first focusable element in DOM order.
+    expect(screen.getByRole('button', { name: 'Close dialog' })).toHaveFocus()
   })
 })
