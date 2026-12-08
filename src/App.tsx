@@ -109,6 +109,7 @@ function App() {
         title="Delete your account?"
         description="This permanently deletes your account and all of its data. This action cannot be undone."
         alert
+        size="sm"
         closeOnOverlayClick
         initialFocus={keepAccountRef}
       >

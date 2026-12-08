@@ -85,6 +85,27 @@ describe('Dialog', () => {
     expect(onClose).toHaveBeenCalled()
   })
 
+  it('applies the size class, defaulting to md', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    const { rerender } = render(
+      <Dialog open onClose={onClose} title="Test dialog">
+        <button type="button">Action</button>
+      </Dialog>,
+    )
+    expect(screen.getByRole('dialog')).toHaveClass('dialog--md')
+
+    rerender(
+      <Dialog open onClose={onClose} title="Test dialog" size="lg">
+        <button type="button">Action</button>
+      </Dialog>,
+    )
+    expect(screen.getByRole('dialog')).toHaveClass('dialog--lg')
+    expect(screen.getByRole('dialog')).not.toHaveClass('dialog--md')
+    await user.keyboard('{Escape}')
+    expect(onClose).toHaveBeenCalled()
+  })
+
   it('calls onClose when Escape is pressed', async () => {
     const user = userEvent.setup()
     const onClose = vi.fn()

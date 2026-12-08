@@ -22,6 +22,14 @@
   outline: none;
 }
 
+.dialog--sm {
+  max-width: 20rem;
+}
+
+.dialog--lg {
+  max-width: 40rem;
+}
+
 .dialog:focus-visible {
   outline: 2px solid #2563eb;
   outline-offset: 2px;

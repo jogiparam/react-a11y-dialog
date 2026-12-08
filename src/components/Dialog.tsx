@@ -31,6 +31,8 @@ export interface DialogProps {
    * points outside the dialog, the first focusable element gets focus.
    */
   initialFocus?: RefObject<HTMLElement | null>
+  /** Dialog width: sm (20rem), md (28rem, default), or lg (40rem). */
+  size?: 'sm' | 'md' | 'lg'
   children: ReactNode
 }
 
@@ -52,6 +54,7 @@ export function Dialog({
   alert = false,
   closeOnOverlayClick = false,
   initialFocus,
+  size = 'md',
   children,
 }: DialogProps) {
   const titleId = useId()
@@ -142,7 +145,7 @@ export function Dialog({
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
-        className="dialog"
+        className={`dialog dialog--${size}`}
       >
         <div className="dialog-header">
           <h2 id={titleId} className="dialog-title">
