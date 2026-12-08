@@ -44,6 +44,11 @@ export function Dialog({
   const dialogRef = useRef<HTMLDivElement>(null)
   const previouslyFocusedRef = useRef<HTMLElement | null>(null)
 
+  // Keep the latest onClose in a ref so the effect below does not re-run
+  // when the parent passes a new inline callback on every render.
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
+
   useEffect(() => {
     if (!open) return
 
@@ -67,7 +72,7 @@ export function Dialog({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.stopPropagation()
-        onClose()
+        onCloseRef.current()
         return
       }
       if (event.key !== 'Tab') return
@@ -97,7 +102,7 @@ export function Dialog({
       // Return focus to the element that opened the dialog.
       previouslyFocusedRef.current?.focus()
     }
-  }, [open, onClose])
+  }, [open])
 
   if (!open) return null
 
