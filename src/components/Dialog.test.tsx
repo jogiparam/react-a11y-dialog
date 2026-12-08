@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
@@ -135,5 +135,77 @@ describe('Dialog', () => {
     await user.click(screen.getByRole('button', { name: 'Open dialog' }))
     await user.click(screen.getByRole('dialog').parentElement!)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('focuses the initialFocus element when it is inside the dialog', async () => {
+    const user = userEvent.setup()
+
+    function FocusHarness() {
+      const [open, setOpen] = useState(false)
+      const cancelRef = useRef<HTMLButtonElement>(null)
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Open dialog
+          </button>
+          <Dialog
+            open={open}
+            onClose={() => setOpen(false)}
+            title="Test dialog"
+            initialFocus={cancelRef}
+          >
+            <label>
+              Name
+              <input type="text" />
+            </label>
+            <div className="dialog-actions">
+              <button type="button" ref={cancelRef}>
+                Cancel
+              </button>
+              <button type="submit">Submit</button>
+            </div>
+          </Dialog>
+        </>
+      )
+    }
+
+    render(<FocusHarness />)
+    await user.click(screen.getByRole('button', { name: 'Open dialog' }))
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+  })
+
+  it('falls back to the first focusable element when initialFocus is empty', async () => {
+    const user = userEvent.setup()
+
+    function EmptyRefHarness() {
+      const [open, setOpen] = useState(false)
+      const emptyRef = useRef<HTMLButtonElement>(null)
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Open dialog
+          </button>
+          <Dialog
+            open={open}
+            onClose={() => setOpen(false)}
+            title="Test dialog"
+            initialFocus={emptyRef}
+          >
+            <label>
+              Name
+              <input type="text" />
+            </label>
+            <div className="dialog-actions">
+              <button type="button">Cancel</button>
+              <button type="submit">Submit</button>
+            </div>
+          </Dialog>
+        </>
+      )
+    }
+
+    render(<EmptyRefHarness />)
+    await user.click(screen.getByRole('button', { name: 'Open dialog' }))
+    expect(screen.getByLabelText('Name')).toHaveFocus()
   })
 })
