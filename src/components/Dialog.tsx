@@ -3,6 +3,11 @@ import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import './Dialog.css'
 
+/** Elements that can receive keyboard focus inside the dialog. */
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), ' +
+  'input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
 export interface DialogProps {
   /** Whether the dialog is open. */
   open: boolean
@@ -36,23 +41,63 @@ export function Dialog({
 }: DialogProps) {
   const titleId = useId()
   const descriptionId = useId()
+  const dialogRef = useRef<HTMLDivElement>(null)
   const previouslyFocusedRef = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
     if (!open) return
 
+    const dialog = dialogRef.current
+    if (!dialog) return
+
     previouslyFocusedRef.current = document.activeElement as HTMLElement | null
+
+    // Move focus into the dialog: first focusable element, else the dialog itself.
+    const focusable = dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+    if (focusable.length > 0) {
+      focusable[0].focus()
+    } else {
+      dialog.focus()
+    }
 
     // Lock body scroll while the dialog is open.
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation()
+        onClose()
+        return
+      }
+      if (event.key !== 'Tab') return
+
+      // Trap Tab focus inside the dialog.
+      const elements = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
+      if (elements.length === 0) {
+        event.preventDefault()
+        return
+      }
+      const first = elements[0]
+      const last = elements[elements.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+
     return () => {
+      document.removeEventListener('keydown', handleKeyDown)
       document.body.style.overflow = previousOverflow
       // Return focus to the element that opened the dialog.
       previouslyFocusedRef.current?.focus()
     }
-  }, [open])
+  }, [open, onClose])
 
   if (!open) return null
 
@@ -65,6 +110,7 @@ export function Dialog({
   return createPortal(
     <div className="dialog-overlay" onClick={handleOverlayClick}>
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
