@@ -47,7 +47,9 @@ export function Dialog({
   // Keep the latest onClose in a ref so the effect below does not re-run
   // when the parent passes a new inline callback on every render.
   const onCloseRef = useRef(onClose)
-  onCloseRef.current = onClose
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
 
   useEffect(() => {
     if (!open) return

@@ -86,9 +86,9 @@ npm install     # install dependencies
 npm run dev     # start the Vite dev server (demo app)
 npm run build   # type-check and build for production
 npm test        # run the Vitest suite
-npm run lint    # run ESLint
+npm run lint    # run oxlint
 ```
 
 ## Tech
 
-React 19 · TypeScript · Vite · Vitest + React Testing Library · ESLint
+React 19 · TypeScript · Vite · Vitest + React Testing Library · oxlint
