@@ -1,32 +1,94 @@
-# React + TypeScript + Vite
+# react-a11y-dialog
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A small, production-quality accessible modal dialog for React + TypeScript,
+built on the [WAI-ARIA modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- `role="dialog"` with `aria-modal="true"`, labelled by its heading and
+  described by its description
+- Focus trap: `Tab` / `Shift+Tab` cycle within the dialog and never escape to
+  the page behind it
+- `Esc` closes the dialog
+- Focus moves into the dialog on open and returns to the trigger on close
+- Body scroll is locked while the dialog is open
+- Rendered via a React portal, so it is not trapped by ancestor stacking
+  contexts
+- Optional overlay click to close (`closeOnOverlayClick`)
 
-## React Compiler
+## Usage
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```tsx
+import { useState } from 'react'
+import { Dialog } from './components/Dialog'
 
-## Expanding the Oxlint configuration
+function Subscribe() {
+  const [open, setOpen] = useState(false)
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Subscribe
+      </button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Subscribe to the newsletter"
+        description="One email a month. No spam, unsubscribe anytime."
+        closeOnOverlayClick
+      >
+        <form>
+          <label>
+            Email
+            <input type="email" required />
+          </label>
+          <div className="dialog-actions">
+            <button type="button" onClick={() => setOpen(false)}>
+              Cancel
+            </button>
+            <button type="submit">Subscribe</button>
+          </div>
+        </form>
+      </Dialog>
+    </>
+  )
 }
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open` | `boolean` | — | Whether the dialog is open |
+| `onClose` | `() => void` | — | Called when the dialog requests to close |
+| `title` | `string` | — | Accessible title, rendered as the dialog heading |
+| `description` | `string` | — | Accessible description, rendered under the heading |
+| `closeOnOverlayClick` | `boolean` | `false` | Close when the overlay (outside the dialog) is clicked |
+| `children` | `ReactNode` | — | Dialog content |
+
+## Accessibility notes
+
+- The dialog focuses its first focusable element on open (or itself, if it
+  has none) and restores focus to the element that opened it on close, so
+  keyboard and screen-reader users never lose their place.
+- The `Esc` handler and focus trap are wired to the document while the dialog
+  is open and removed on cleanup.
+- The close button has an `aria-label="Close dialog"`. If you render your own
+  actions inside, keep at least one visible way to dismiss the dialog besides
+  `Esc`.
+- `closeOnOverlayClick` is opt-in on purpose: destructive confirmations
+  should require an explicit choice.
+
+## Development
+
+```bash
+npm install     # install dependencies
+npm run dev     # start the Vite dev server (demo app)
+npm run build   # type-check and build for production
+npm test        # run the Vitest suite
+npm run lint    # run ESLint
+```
+
+## Tech
+
+React 19 · TypeScript · Vite · Vitest + React Testing Library · ESLint
