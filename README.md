@@ -15,6 +15,9 @@ built on the [WAI-ARIA modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/pat
 - Rendered via a React portal, so it is not trapped by ancestor stacking
   contexts
 - Optional overlay click to close (`closeOnOverlayClick`)
+- `alert` renders `role="alertdialog"` for confirmations that need an
+  immediate response
+- Three widths via the `size` prop: `sm`, `md` (default), `lg`
 
 ## Usage
 
@@ -64,6 +67,8 @@ function Subscribe() {
 | `title` | `string` | — | Accessible title, rendered as the dialog heading |
 | `description` | `string` | — | Accessible description, rendered under the heading |
 | `closeOnOverlayClick` | `boolean` | `false` | Close when the overlay (outside the dialog) is clicked |
+| `alert` | `boolean` | `false` | Use `role="alertdialog"` for confirmations needing an immediate response |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Dialog width: 20rem / 28rem / 40rem max-width |
 | `initialFocus` | `RefObject<HTMLElement \| null>` | — | Element to focus on open; falls back to the first focusable element |
 | `children` | `ReactNode` | — | Dialog content |
 
@@ -75,7 +80,11 @@ function Subscribe() {
   `initialFocus` with a ref to focus a specific element instead, for example
   the least destructive action in a confirm dialog.
 - The `Esc` handler and focus trap are wired to the document while the dialog
-  is open and removed on cleanup.
+  is open and removed on cleanup. A `focusin` guard also pulls focus back
+  inside if it escapes programmatically (for example, via browser autofill).
+- Use `alert` for destructive confirmations: screen readers announce an
+  `alertdialog` as needing an immediate response, and the description should
+  spell out the consequence.
 - The close button has an `aria-label="Close dialog"`. If you render your own
   actions inside, keep at least one visible way to dismiss the dialog besides
   `Esc`.
