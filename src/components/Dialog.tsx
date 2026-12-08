@@ -17,6 +17,12 @@ export interface DialogProps {
   title: string
   /** Optional accessible description, rendered under the heading. */
   description?: string
+  /**
+   * When true, the dialog uses role="alertdialog" instead of role="dialog".
+   * Use it for confirmations that need an immediate response, such as
+   * destructive actions. Default: false.
+   */
+  alert?: boolean
   /** When true, clicking the overlay (outside the dialog) closes it. Default: false. */
   closeOnOverlayClick?: boolean
   /**
@@ -33,7 +39,8 @@ export interface DialogProps {
  *
  * - Rendered in a portal so it is not trapped by ancestor stacking contexts.
  * - `role="dialog"` with `aria-modal="true"`, labelled by its heading and
- *   described by its description when provided.
+ *   described by its description when provided. Pass `alert` for
+ *   `role="alertdialog"` on confirmations that need an immediate response.
  * - Locks body scroll while open and returns focus to the element that
  *   triggered it when it closes.
  */
@@ -42,6 +49,7 @@ export function Dialog({
   onClose,
   title,
   description,
+  alert = false,
   closeOnOverlayClick = false,
   initialFocus,
   children,
@@ -129,7 +137,7 @@ export function Dialog({
     <div className="dialog-overlay" onClick={handleOverlayClick}>
       <div
         ref={dialogRef}
-        role="dialog"
+        role={alert ? 'alertdialog' : 'dialog'}
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}

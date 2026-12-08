@@ -63,6 +63,28 @@ describe('Dialog', () => {
     expect(document.body.style.overflow).toBe('')
   })
 
+  it('renders as an alertdialog when alert is set', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    const { rerender } = render(
+      <Dialog open onClose={onClose} title="Test dialog">
+        <button type="button">Action</button>
+      </Dialog>,
+    )
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+
+    rerender(
+      <Dialog open onClose={onClose} title="Test dialog" alert>
+        <button type="button">Action</button>
+      </Dialog>,
+    )
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    expect(onClose).toHaveBeenCalled()
+  })
+
   it('calls onClose when Escape is pressed', async () => {
     const user = userEvent.setup()
     const onClose = vi.fn()
