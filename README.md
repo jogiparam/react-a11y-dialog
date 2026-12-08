@@ -64,13 +64,16 @@ function Subscribe() {
 | `title` | `string` | — | Accessible title, rendered as the dialog heading |
 | `description` | `string` | — | Accessible description, rendered under the heading |
 | `closeOnOverlayClick` | `boolean` | `false` | Close when the overlay (outside the dialog) is clicked |
+| `initialFocus` | `RefObject<HTMLElement \| null>` | — | Element to focus on open; falls back to the first focusable element |
 | `children` | `ReactNode` | — | Dialog content |
 
 ## Accessibility notes
 
 - The dialog focuses its first focusable element on open (or itself, if it
   has none) and restores focus to the element that opened it on close, so
-  keyboard and screen-reader users never lose their place.
+  keyboard and screen-reader users never lose their place. Pass
+  `initialFocus` with a ref to focus a specific element instead, for example
+  the least destructive action in a confirm dialog.
 - The `Esc` handler and focus trap are wired to the document while the dialog
   is open and removed on cleanup.
 - The close button has an `aria-label="Close dialog"`. If you render your own

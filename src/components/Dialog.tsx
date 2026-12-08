@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
-import type { ReactNode } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import './Dialog.css'
 
@@ -19,6 +19,12 @@ export interface DialogProps {
   description?: string
   /** When true, clicking the overlay (outside the dialog) closes it. Default: false. */
   closeOnOverlayClick?: boolean
+  /**
+   * Element to focus when the dialog opens, for example the least
+   * destructive action in a confirm dialog. When the ref is empty or
+   * points outside the dialog, the first focusable element gets focus.
+   */
+  initialFocus?: RefObject<HTMLElement | null>
   children: ReactNode
 }
 
@@ -37,6 +43,7 @@ export function Dialog({
   title,
   description,
   closeOnOverlayClick = false,
+  initialFocus,
   children,
 }: DialogProps) {
   const titleId = useId()
@@ -59,9 +66,13 @@ export function Dialog({
 
     previouslyFocusedRef.current = document.activeElement as HTMLElement | null
 
-    // Move focus into the dialog: first focusable element, else the dialog itself.
+    // Move focus into the dialog: the requested initial element when it is
+    // inside the dialog, else the first focusable element, else the dialog.
+    const requested = initialFocus?.current ?? null
     const focusable = dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
-    if (focusable.length > 0) {
+    if (requested && dialog.contains(requested)) {
+      requested.focus()
+    } else if (focusable.length > 0) {
       focusable[0].focus()
     } else {
       dialog.focus()
@@ -104,7 +115,7 @@ export function Dialog({
       // Return focus to the element that opened the dialog.
       previouslyFocusedRef.current?.focus()
     }
-  }, [open])
+  }, [open, initialFocus])
 
   if (!open) return null
 

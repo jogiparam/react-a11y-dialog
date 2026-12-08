@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Dialog } from './components/Dialog'
 import './App.css'
@@ -9,6 +9,8 @@ function App() {
   const [status, setStatus] = useState('No action taken yet.')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
+  // Focus the safe action first in the delete confirm, not the destructive one.
+  const keepAccountRef = useRef<HTMLButtonElement>(null)
 
   const closeSubscribe = useCallback(() => setSubscribeOpen(false), [])
   const closeConfirm = useCallback(() => setConfirmOpen(false), [])
@@ -107,9 +109,10 @@ function App() {
         title="Delete your account?"
         description="This permanently deletes your account and all of its data. This action cannot be undone."
         closeOnOverlayClick
+        initialFocus={keepAccountRef}
       >
         <div className="dialog-actions">
-          <button type="button" onClick={closeConfirm}>
+          <button type="button" ref={keepAccountRef} onClick={closeConfirm}>
             Keep my account
           </button>
           <button type="button" onClick={handleDelete}>
