@@ -32,6 +32,12 @@ export interface DialogProps {
    */
   closeOnEscape?: boolean
   /**
+   * When true, the × button in the header is rendered. Set it to false
+   * when the dialog should only close through its own actions. Default:
+   * true.
+   */
+  showCloseButton?: boolean
+  /**
    * Element to focus when the dialog opens, for example the least
    * destructive action in a confirm dialog. When the ref is empty or
    * points outside the dialog, the first focusable element gets focus.
@@ -60,6 +66,7 @@ export function Dialog({
   alert = false,
   closeOnOverlayClick = false,
   closeOnEscape = true,
+  showCloseButton = true,
   initialFocus,
   size = 'md',
   children,
@@ -178,14 +185,16 @@ export function Dialog({
           <h2 id={titleId} className="dialog-title">
             {title}
           </h2>
-          <button
-            type="button"
-            className="dialog-close"
-            aria-label="Close dialog"
-            onClick={onClose}
-          >
-            ×
-          </button>
+          {showCloseButton ? (
+            <button
+              type="button"
+              className="dialog-close"
+              aria-label="Close dialog"
+              onClick={onClose}
+            >
+              ×
+            </button>
+          ) : null}
         </div>
         {description ? (
           <p id={descriptionId} className="dialog-description">

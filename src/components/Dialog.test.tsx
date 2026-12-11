@@ -140,6 +140,28 @@ describe('Dialog', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
+  it('hides the close button when showCloseButton is false', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    const { rerender } = render(
+      <Dialog open onClose={onClose} title="Test dialog" showCloseButton={false}>
+        <button type="button">Action</button>
+      </Dialog>,
+    )
+    expect(screen.queryByRole('button', { name: 'Close dialog' })).not.toBeInTheDocument()
+    // Focus falls back to the first focusable child.
+    expect(screen.getByRole('button', { name: 'Action' })).toHaveFocus()
+
+    rerender(
+      <Dialog open onClose={onClose} title="Test dialog">
+        <button type="button">Action</button>
+      </Dialog>,
+    )
+    expect(screen.getByRole('button', { name: 'Close dialog' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
   it('traps focus inside the dialog while open', async () => {
     const user = userEvent.setup()
     render(<Harness />)
