@@ -26,6 +26,12 @@ export interface DialogProps {
   /** When true, clicking the overlay (outside the dialog) closes it. Default: false. */
   closeOnOverlayClick?: boolean
   /**
+   * When true, pressing Escape closes the dialog. Set it to false for
+   * dialogs that must not be dismissed accidentally, for example while a
+   * save is in progress. Default: true.
+   */
+  closeOnEscape?: boolean
+  /**
    * Element to focus when the dialog opens, for example the least
    * destructive action in a confirm dialog. When the ref is empty or
    * points outside the dialog, the first focusable element gets focus.
@@ -53,6 +59,7 @@ export function Dialog({
   description,
   alert = false,
   closeOnOverlayClick = false,
+  closeOnEscape = true,
   initialFocus,
   size = 'md',
   children,
@@ -95,6 +102,7 @@ export function Dialog({
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        if (!closeOnEscape) return
         event.stopPropagation()
         onCloseRef.current()
         return
@@ -145,7 +153,7 @@ export function Dialog({
       // Return focus to the element that opened the dialog.
       previouslyFocusedRef.current?.focus()
     }
-  }, [open, initialFocus])
+  }, [open, closeOnEscape, initialFocus])
 
   if (!open) return null
 

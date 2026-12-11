@@ -67,6 +67,7 @@ function Subscribe() {
 | `title` | `string` | — | Accessible title, rendered as the dialog heading |
 | `description` | `string` | — | Accessible description, rendered under the heading |
 | `closeOnOverlayClick` | `boolean` | `false` | Close when the overlay (outside the dialog) is clicked |
+| `closeOnEscape` | `boolean` | `true` | Close when Escape is pressed; set `false` to block dismissal |
 | `alert` | `boolean` | `false` | Use `role="alertdialog"` for confirmations needing an immediate response |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Dialog width: 20rem / 28rem / 40rem max-width |
 | `initialFocus` | `RefObject<HTMLElement \| null>` | — | Element to focus on open; falls back to the first focusable element |
