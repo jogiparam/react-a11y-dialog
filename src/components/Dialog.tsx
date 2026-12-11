@@ -37,6 +37,8 @@ export interface DialogProps {
    * true.
    */
   showCloseButton?: boolean
+  /** Extra class names applied to the dialog element, for custom styling. */
+  className?: string
   /**
    * Element to focus when the dialog opens, for example the least
    * destructive action in a confirm dialog. When the ref is empty or
@@ -67,6 +69,7 @@ export function Dialog({
   closeOnOverlayClick = false,
   closeOnEscape = true,
   showCloseButton = true,
+  className,
   initialFocus,
   size = 'md',
   children,
@@ -179,7 +182,7 @@ export function Dialog({
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
-        className={`dialog dialog--${size}`}
+        className={['dialog', `dialog--${size}`, className].filter(Boolean).join(' ')}
       >
         <div className="dialog-header">
           <h2 id={titleId} className="dialog-title">

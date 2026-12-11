@@ -140,6 +140,19 @@ describe('Dialog', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
+  it('applies a custom className to the dialog', () => {
+    const onClose = vi.fn()
+    render(
+      <Dialog open onClose={onClose} title="Test dialog" className="my-dialog">
+        <button type="button">Action</button>
+      </Dialog>,
+    )
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveClass('dialog')
+    expect(dialog).toHaveClass('dialog--md')
+    expect(dialog).toHaveClass('my-dialog')
+  })
+
   it('hides the close button when showCloseButton is false', async () => {
     const user = userEvent.setup()
     const onClose = vi.fn()
